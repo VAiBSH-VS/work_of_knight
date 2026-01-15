@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work of Knight - To-Do List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-light: #f5f5f5;
+            --primary: #6a4c93;
+            --secondary: #8a5a44;
+            --accent: #ff7e5f;
+            --text-dark: #e6e6e6;
+            --text-light: #333;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+            transition: var(--transition);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        body.light-mode {
+            background-color: var(--bg-light);
+            color: var(--text-light);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .light-mode .container {
+            background: rgba(245, 245, 245, 0.9);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: fadeIn 1s ease;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .light-mode .theme-toggle {
+            color: var(--text-light);
+        }
+
+        .xp-counter {
+            font-size: 1.2rem;
+            padding: 0.5rem 1rem;
+            background: rgba(106, 76, 147, 0.3);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .task-form {
+            margin-bottom: 2rem;
+            animation: slideUp 0.5s ease;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input, select, textarea, button {
+            padding: 0.7rem;
+            border-radius: 5px;
+            border: none;
+            transition: var(--transition);
+        }
+
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-dark);
+            flex: 1;
+        }
+
+        .light-mode input, .light-mode select, .light-mode textarea {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-light);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .task-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: none;
+            border: 1px solid var(--primary);
+            color: var(--text-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: var(--transition);
+        }
+
+        .light-mode .filter-btn {
+            color: var(--text-light);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1.2rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .light-mode .task-item {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow);
+        }
+
+        .task-item.completed {
+            opacity: 0.7;
+            text-decoration: line-through;
+            border-left-color: #51cf66;
+        }
+
+        .task-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .task-category, .task-priority, .task-due {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .task-category {
+            background: rgba(106, 76, 147, 0.3);
+        }
+
+        .task-priority {
+            background: rgba(255, 126, 95, 0.3);
+        }
+
+        .priority-high {
+            background: rgba(255, 0, 0, 0.3);
+        }
+
+        .task-due {
+            background: rgba(0, 150, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .task-actions button {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .task-actions button:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .light-mode .task-actions button:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .delete-btn {
+            color: #ff6b6b;
+        }
+
+        .complete-btn {
+            color: #51cf66;
+        }
+
+        .notification-bell {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .notification-bell:hover {
+            transform: scale(1.1);
+        }
+
+        .notification-bell.has-notifications::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 12px;
+            height: 12px;
+            background: #ff0000;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+        }
+
+        .notification-bell.alarm-ringing {
+            background: #ff6b6b;
+        }
+
+        .reward-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .light-mode .reward-section {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .reward-section h2 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .reward-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .reward-item {
+            background: rgba(106, 76, 147, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .reward-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .reward-item button {
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-group {
+                flex-direction: column;
+            }
+
+            .container {
+                padding: 1.5rem;
+            }
+
+            .task-actions {
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Work of Knight</h1>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div class="xp-counter" id="xpCounter">
+                    <i class="fas fa-star"></i> <span id="xpValue">0</span> XP
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="task-form">
+            <div class="form-group">
+                <input type="text" id="taskInput" placeholder="Add a new task..." required>
+                <button id="addTaskBtn"><i class="fas fa-plus"></i> Add</button>
+            </div>
+            <div class="form-group">
+                <select id="taskCategory">
+                    <option value="work">Work</option>
+                    <option value="personal">Personal</option>
+                    <option value="fitness">Fitness</option>
+                    <option value="shopping">Shopping</option>
+                </select>
+                <select id="taskPriority">
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                </select>
+                <input type="date" id="taskDueDate">
+                <input type="time" id="taskDueTime">
+            </div>
+        </div>
+
+        <div class="task-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="work">Work</button>
+            <button class="filter-btn" data-filter="personal">Personal</button>
+            <button class="filter-btn" data-filter="fitness">Fitness</button>
+            <button class="filter-btn" data-filter="shopping">Shopping</button>
+        </div>
+
+        <div class="task-list" id="taskList">
+            <!-- Tasks will be added here dynamically -->
+        </div>
+
+        <div class="reward-section">
+            <h2>Redeem Your Rewards</h2>
+            <div class="reward-grid">
+                <div class="reward-item">
+                    <h3>Amazon Voucher</h3>
+                    <p>500 XP</p>
+                    <button onclick="redeemReward('Amazon Voucher', 500)">Redeem</button>
+                </div>
+                <div class="reward-item">
+                    <h3>Flipkart Voucher</h3>
+                    <p>500 XP</p>
+                    <button onclick="redeemReward('Flipkart Voucher', 500)">Redeem</button>
+                </div>
+                <div class="reward-item">
+                    <h3>Play Store Voucher</h3>
+                    <p>500 XP</p>
+                    <button onclick="redeemReward('Play Store Voucher', 500)">Redeem</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification-bell" id="notificationBell" title="Enable notifications">
+        <i class="fas fa-bell"></i>
+    </div>
+
+    <audio id="alarmSound" src="https://www.soundjay.com/buttons/beep-01a.mp3" preload="auto" loop></audio>
+
+    <script>
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const taskInput = document.getElementById('taskInput');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskCategory = document.getElementById('taskCategory');
+        const taskPriority = document.getElementById('taskPriority');
+        const taskDueDate = document.getElementById('taskDueDate');
+        const taskDueTime = document.getElementById('taskDueTime');
+        const taskList = document.getElementById('taskList');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const notificationBell = document.getElementById('notificationBell');
+        const alarmSound = document.getElementById('alarmSound');
+        const xpCounter = document.getElementById('xpValue');
+
+        // Notification and alarm state
+        let notificationPermission = Notification.permission;
+        let scheduledNotifications = {};
+        let hasPendingNotifications = false;
+        let isAlarmRinging = false;
+
+        // XP System
+        let userXP = parseInt(localStorage.getItem('userXP')) || 0;
+        const XP_PER_TASK = {
+            low: 10,
+            medium: 20,
+            high: 30
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkNotificationSupport();
+            loadTasks();
+            renderTasks();
+            updateNotificationBell();
+            updateXPCounter();
+        });
+
+        // Update XP Counter
+        function updateXPCounter() {
+            xpCounter.textContent = userXP;
+            localStorage.setItem('userXP', userXP);
+        }
+
+        // Redeem Reward
+        window.redeemReward = (rewardName, cost) => {
+            if (userXP < cost) {
+                alert('Not enough XP to redeem this reward!');
+                return;
+            }
+            userXP -= cost;
+            updateXPCounter();
+            alert(`Successfully redeemed ${rewardName}! A voucher code has been sent to your email.`);
+            // In a real implementation, you'd integrate with a backend to send actual voucher codes
+        };
+
+        // Theme Toggle
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            themeToggle.innerHTML = document.body.classList.contains('light-mode')
+                ? '<i class="fas fa-sun"></i>'
+                : '<i class="fas fa-moon"></i>';
+        });
+
+        // Tasks Array
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        // Check notification support
+        function checkNotificationSupport() {
+            if (!('Notification' in window)) {
+                notificationBell.style.display = 'none';
+                console.log('This browser does not support desktop notifications');
+            }
+        }
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) return;
+
+            Notification.requestPermission().then(permission => {
+                notificationPermission = permission;
+                updateNotificationBell();
+
+                if (permission === 'granted') {
+                    showNotification('Notifications enabled', 'You will now receive reminders for your tasks');
+                    // Preload audio to ensure it can play later
+                    alarmSound.play().catch(error => {
+                        console.error('Audio preload failed:', error);
+                    }).then(() => {
+                        alarmSound.pause();
+                        alarmSound.currentTime = 0;
+                    });
+                }
+            });
+        }
+
+        // Stop alarm
+        function stopAlarm() {
+            if (isAlarmRinging) {
+                alarmSound.pause();
+                alarmSound.currentTime = 0;
+                isAlarmRinging = false;
+                hasPendingNotifications = false;
+                updateNotificationBell();
+            }
+        }
+
+        // Show notification
+        function showNotification(title, body) {
+            if (notificationPermission !== 'granted') return;
+
+            const notification = new Notification(title, {
+                body: body,
+                icon: 'https://cdn-icons-png.flaticon.com/512/3652/3652191.png'
+            });
+
+            isAlarmRinging = true;
+            alarmSound.play().catch(error => {
+                console.error('Failed to play alarm:', error);
+                isAlarmRinging = false;
+            });
+
+            notification.onclick = () => {
+                window.focus();
+                stopAlarm();
+            };
+
+            hasPendingNotifications = true;
+            updateNotificationBell();
+        }
+
+        // Schedule notification for a task
+        function scheduleTaskNotification(task) {
+            if (!task.dueDate || !task.dueTime || task.completed) return;
+
+            const dueDateTime = new Date(`${task.dueDate}T${task.dueTime}`);
+            const now = new Date();
+            const timeUntilDue = dueDateTime - now;
+
+            if (timeUntilDue <= 0) return;
+
+            // Cancel existing notification if any
+            if (scheduledNotifications[task.id]) {
+                clearTimeout(scheduledNotifications[task.id]);
+            }
+
+            scheduledNotifications[task.id] = setTimeout(() => {
+                if (notificationPermission === 'granted') {
+                    showNotification(`Task Due: ${task.title}`,
+                        `It's time to: ${task.title}\nCategory: ${task.category}\nPriority: ${task.priority}`);
+                }
+                delete scheduledNotifications[task.id];
+            }, timeUntilDue);
+        }
+
+        // Update notification bell appearance
+        function updateNotificationBell() {
+            if (isAlarmRinging) {
+                notificationBell.innerHTML = '<i class="fas fa-stop"></i>';
+                notificationBell.title = 'Stop alarm';
+                notificationBell.classList.add('alarm-ringing');
+                notificationBell.classList.remove('has-notifications');
+            } else if (notificationPermission === 'granted') {
+                notificationBell.innerHTML = '<i class="fas fa-bell"></i>';
+                notificationBell.title = 'Notifications enabled';
+                notificationBell.classList.remove('alarm-ringing');
+            } else {
+                notificationBell.innerHTML = '<i class="fas fa-bell-slash"></i>';
+                notificationBell.title = 'Enable notifications';
+                notificationBell.classList.remove('alarm-ringing');
+            }
+
+            if (hasPendingNotifications && !isAlarmRinging) {
+                notificationBell.classList.add('has-notifications');
+            } else if (!isAlarmRinging) {
+                notificationBell.classList.remove('has-notifications');
+            }
+        }
+
+        // Notification bell click handler
+        notificationBell.addEventListener('click', () => {
+            if (isAlarmRinging) {
+                stopAlarm();
+            } else {
+                requestNotificationPermission();
+            }
+        });
+
+        // Load tasks from localStorage
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('tasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+                tasks.forEach(task => {
+                    if (task.dueDate && task.dueTime && !task.completed) {
+                        scheduleTaskNotification(task);
+                    }
+                });
+            }
+        }
+
+        // Save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // Render Tasks
+        function renderTasks(filter = 'all') {
+            taskList.innerHTML = '';
+            const filteredTasks = filter === 'all'
+                ? tasks
+                : tasks.filter(task => task.category === filter);
+
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = '<p style="text-align: center; opacity: 0.7;">No tasks found</p>';
+                return;
+            }
+
+            filteredTasks.forEach((task, index) => {
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                taskItem.setAttribute('data-id', task.id);
+
+                const dueDate = task.dueDate ? new Date(`${task.dueDate}T${task.dueTime || '00:00'}`) : null;
+                const dueString = dueDate ? dueDate.toLocaleString() : '';
+
+                taskItem.innerHTML = `
+                    <div class="task-info">
+                        <span class="task-title">${task.title}</span>
+                        <div class="task-meta">
+                            <span class="task-category">${task.category}</span>
+                            <span class="task-priority ${task.priority === 'high' ? 'priority-high' : ''}">
+                                ${task.priority}
+                            </span>
+                            ${dueString ? `
+                                <span class="task-due">
+                                    <i class="far fa-clock"></i> ${dueString}
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="complete-btn" onclick="toggleComplete(${index})">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="delete-btn" onclick="deleteTask(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                taskList.appendChild(taskItem);
+            });
+        }
+
+        // Add Task
+        addTaskBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const title = taskInput.value.trim();
+            if (!title) return;
+
+            const newTask = {
+                id: Date.now(),
+                title: title,
+                category: taskCategory.value,
+                priority: taskPriority.value,
+                dueDate: taskDueDate.value,
+                dueTime: taskDueTime.value,
+                completed: false,
+                createdAt: new Date().toISOString(),
+                awardedXP: false
+            };
+
+            tasks.push(newTask);
+            saveTasks();
+
+            if (newTask.dueDate && newTask.dueTime) {
+                scheduleTaskNotification(newTask);
+            }
+
+            renderTasks();
+            taskInput.value = '';
+            taskDueDate.value = '';
+            taskDueTime.value = '';
+            taskInput.focus();
+        });
+
+        // Toggle Complete
+        window.toggleComplete = (index) => {
+            const task = tasks[index];
+            task.completed = !task.completed;
+
+            if (task.completed && !task.awardedXP) {
+                // Award XP when task is completed
+                const xpEarned = XP_PER_TASK[task.priority] || 10;
+                userXP += xpEarned;
+                task.awardedXP = true;
+                updateXPCounter();
+                showNotification('Task Completed!', `You earned ${xpEarned} XP for completing: ${task.title}`);
+            } else if (!task.completed && task.awardedXP) {
+                // Remove XP if task is uncompleted
+                const xpLost = XP_PER_TASK[task.priority] || 10;
+                userXP = Math.max(0, userXP - xpLost);
+                task.awardedXP = false;
+                updateXPCounter();
+            }
+
+            if (task.completed && scheduledNotifications[task.id]) {
+                clearTimeout(scheduledNotifications[task.id]);
+                delete scheduledNotifications[task.id];
+                stopAlarm();
+            } else if (!task.completed && task.dueDate && task.dueTime) {
+                scheduleTaskNotification(task);
+            }
+
+            saveTasks();
+            renderTasks();
+        };
+
+        // Delete Task
+        window.deleteTask = (index) => {
+            const task = tasks[index];
+
+            if (scheduledNotifications[task.id]) {
+                clearTimeout(scheduledNotifications[task.id]);
+                delete scheduledNotifications[task.id];
+            }
+
+            stopAlarm();
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        };
+
+        // Filter Tasks
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderTasks(btn.dataset.filter);
+            });
+        });
+
+        // Allow adding task with Enter key
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTaskBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
